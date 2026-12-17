@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: If you use this repository in your work, do not forget to reference the article below.
+title: UBC version of the System for Atmospheric Modelling (SAM)
+type: software
+authors:
+  - family-names: Khairoutdinov
+    given-names: Marat F.
+  - family-names: Oh
+    given-names: Gunho Loren
+  - family-names: Austin
+    given-names: Philip H.
+repository-code: https://github.com/lorenghoh/sam-ubc
+preferred-citation:
+  type: article
+  title: Direct Entrainment as a Measure of Dilution
+  authors:
+    - family-names: Oh
+      given-names: Gunho
+    - family-names: Austin
+      given-names: Philip H.
+  journal: Journal of the Atmospheric Sciences
+  year: 2024
+  month: 10
+  volume: 81
+  issue: 10
+  start: 1783
+  end: 1797
+  doi: 10.1175/JAS-D-24-0018.1
