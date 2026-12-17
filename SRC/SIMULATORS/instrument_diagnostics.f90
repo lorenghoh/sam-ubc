@@ -576,7 +576,7 @@ subroutine isccp_write()
        endif
 
        !bloss(2016-02-11): Write fields in single precision for compatibility with 
-       !  output conversion routines in SAM/UTIL/SRC/ directory.
+       !  output conversion routines in SAM/util/SRC/ directory.
        print *,'Writting isccp file ',caseid
        write(ntape) caseid
        write(ntape) real(day,4),nstep
@@ -867,7 +867,7 @@ subroutine modis_write()
        endif
      
        !bloss(2016-02-11): Write fields in single precision for compatibility with 
-       !  output conversion routines in SAM/UTIL/SRC/ directory.
+       !  output conversion routines in SAM/util/SRC/ directory.
        print *,'Writting modis file ',caseid
        write(ntape) caseid
        write(ntape) real(day,4),nstep
@@ -996,7 +996,7 @@ subroutine misr_write()
 
 
        !bloss(2016-02-11): Write fields in single precision for compatibility with 
-       !  output conversion routines in SAM/UTIL/SRC/ directory.
+       !  output conversion routines in SAM/util/SRC/ directory.
        print *,'Writting misr file ',caseid
        write(ntape) caseid
        write(ntape)  real(day,4),nstep
