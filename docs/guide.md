@@ -6,6 +6,8 @@ Marat Khairoutdinov, marat.khairoutdinov@stonybrook.edu
 
 Updated: August 5, 2022
 
+> This is the guide to SAM 6.11.8 by Marat Khairoutdinov (copyright 1997-2022, see [`License`](../License)), converted from the original Word file and updated for the UBC version. The original is in [`v1.2.0`](https://github.com/lorenghoh/sam-ubc/tree/v1.2.0/docs). To see what was changed, compare this file with its first version in git.
+
 The namelist variables are in [namelist.md](namelist.md).
 
 - [Introduction](#introduction)
@@ -25,17 +27,19 @@ The System for Atmospheric Modeling (SAM) is a non-hydrostatic anelastic model t
 
 ## Files and Directories
 
-The directory SRC contains all the source-files of the model. The directories ARM0003, ARM9707, BOMEX, GATE, ASTEX209, TOGA, etc. are so-called case-directories. Each case-directory contains files with initial and forcing data necessary to run a particular simulation case. A user can easily create new case-directories. SAM executable is usually built in and run from the root directory with the output usually written elsewhere using symbolic links. The file `CaseName` sets the name of the current (run-time) case-directory.
+The directory SRC contains all the source-files of the model. The directories in `case/` (`arm0003`, `arm9707`, `bomex`, `gate`, `astex209`, `toga`, etc.) are so-called case-directories. Each case-directory contains files with initial and forcing data necessary to run a particular simulation case. A user can easily create new case-directories. The model looks for the case-directory in the directory it runs in. The file `CaseName`, also in that directory, sets the name of the current (run-time) case-directory.
+
+There are two ways to build the model. With Meson, the model is built in and run from a build directory, which gets its own copy of the case-directory and its own `CaseName`. With Build, SAM executable is usually built in and run from the root directory with the output usually written elsewhere using symbolic links, and the case-directory has to be copied or linked to the root directory, for example with `ln -s case/bomex bomex`.
 
 The file Build is the C-shell script used to build the SAM executable and create additional output directories as well as symbolic links. It sets up several environmental variables and calls a suitable version of the make-utility to compile the code. Note that despite presence of a Makefile, the make or gmake utility should not be directly used to compile SAM.
 
-The UTIL directory contains the source files to build utilities that convert the model output files into the netcdf files among other things. Unlike SAM, the make or gmake utilities should be used to compile many conversion utilities found in the `UTIL/SRC` directory.
-
-The SCRIPTS directory contains some useful C-shell scripts and NCL (NCAR Command Language) scripts that are supplied by the author as a courtesy, but currently with no explicit documentation. Note that all SAM’s output produces files that can easily be converted to netcdf format using the conversion utilities in UTIL directory.
+The `util` directory contains the source files to build utilities that convert the model output files into the netcdf files among other things. Unlike SAM, the make or gmake utilities should be used to compile many conversion utilities found in the `util/SRC` directory. Note that all SAM’s output produces files that can easily be converted to netcdf format using these utilities.
 
 ## Building executable
 
-In order to build the SAM executable, the following steps are taken:
+Building with Meson is described in the [README](../README.md#building-with-meson). In that case, the schemes, the domain and the case are options of the build, and the steps below are not needed.
+
+In order to build the SAM executable with the Build script, the following steps are taken:
 
 ### Step 1: Editing Build script
 
@@ -79,7 +83,7 @@ The Makefile supplied with the model has already been setup to compile on severa
 
 If you don't see your platform in the Makefile, you would have to create your own subsection. Use other subsections as templates. To find out the name of your system that should be used in ifeq ($(PLATFORM),... statement, execute the `uname` command at the command prompt (if using UNIX-like system).
 
-The Makefile doesn’t have any source-file names and dependencies hardcoded (imaging, people still do that even for well-known operational models!). Instead, all the file dependencies needed by the make are generated automatically using the scripts written in perl, which I shamelessly borrowed from the CCSM distribution and adopted for SAM (CCSM programmers are amazing!). Therefore, compilation process requires that your system has the Perl scripting enabled. By default, it is assumed that the Perl executable perl is located in the /usr/bin directory. If a directory other than /usr/bin is used in your system, you would need to edit the first lines of each perl-script to set the correct path. The scripts are located in `SRC/SCRIPTS` directory. The automatic generation of file-dependencies means that you can add your own source files to SAM and they will be compiled and linked automatically!
+The Makefile doesn’t have any source-file names and dependencies hardcoded (imaging, people still do that even for well-known operational models!). Instead, all the file dependencies needed by the make are generated automatically using the scripts written in perl, which I shamelessly borrowed from the CCSM distribution and adopted for SAM (CCSM programmers are amazing!). Therefore, compilation process requires that your system has the Perl scripting enabled. By default, it is assumed that the Perl executable perl is located in the /usr/bin directory. If a directory other than /usr/bin is used in your system, you would need to edit the first lines of each perl-script to set the correct path. The scripts are located in `SRC/SCRIPT` directory. The automatic generation of file-dependencies means that you can add your own source files to SAM and they will be compiled and linked automatically!
 
 If you successfully added a new platform subsection that compiles the model, please email your Makefile to the author, so that your platform’s Makefile additions are included in the future releases of the model, which would make life of future SAM users a bit easier.
 
@@ -119,9 +123,9 @@ or, if failed and using csh or tcsh, by
 
 The long name of the executable is to provide an easy way of making sure that the desirable advection scheme, radiation and microphysics packages are used at the run-time.
 
-By default, SAM is compiled as a single-precision (4-byte real); however, it can be safely run in double precision mode (8-byte real) by specifying compiler option to set the default size of real to 8 bytes. Regardless of the choice, all the output files will still be written using real 4-byte numbers.
+By default, Build compiles SAM as a single-precision (4-byte real), while Meson compiles it in double precision; however, it can be safely run in double precision mode (8-byte real) by specifying compiler option to set the default size of real to 8 bytes. Regardless of the choice, all the output files will still be written using real 4-byte numbers.
 
-The executable should be run using exactly the number of processors implied by the `SRC/domain.inc` file. For example, if `nsubdomains_x = 2` and `nsubdomains_y = 4`, then the number of the requested processors should always be equal to 8. On a system that uses mpirun to launch parallel jobs, the command would be similar to
+The executable should be run using exactly the number of processors implied by the `SRC/domain.f90` file. For example, if `nsubdomains_x = 2` and `nsubdomains_y = 4`, then the number of the requested processors should always be equal to 8. On a system that uses mpirun to launch parallel jobs, the command would be similar to
 
 ```sh
 > mpirun -np 8 SAM_RAD_CAM_MICRO_SAM1MOM
@@ -141,12 +145,12 @@ We are almost done. But before you run the model, you need to specify the CASE!
 
 To choose a case, you need to edit the `CaseName` file, which simply contains the name of the corresponding case-directory. Each case-directory should always contain the following files in ASCII format:
 
-- `prm`: the file containing the namelists for the model parameters. The namelist variables are listed further down the text.
+- `prm`: the file containing the namelists for the model parameters. The namelist variables are listed in [namelist.md](namelist.md).
 - `snd`: the file containing the soundings that are used to specify initial sounding, and, in the absence of the `lsf` file, the soundings that the model solution can be nudged to. The `snd` file contains soundings for several time points. The variables are height and/or pressure, potential temperature, water vapor mixing ratio, and zonal and meridional velocity components. The model will use linear interpolation in time and in the vertical to produce the initial sounding; therefore, minimum two time samples are needed. If only one sounding is available, still, the `snd` file should contain at least two identical soundings separated in time for the model to initialize correctly (see the BOMEX case, for example).
 
 While the files above are absolutely essential to run SAM, the following files are optional in the sense that, in principle, the model can be configured to run without them:
 
-- `grd`: specifies the vertical grid unless `dz_const=.true.`, in which case the constant `dz` vertical grid step is set by the namelist PARAMETERS. The model uses Arakawa –C staggered grid. The file contains the height of scalar mid-levels (in meters), not interface levels, starting from the levels near the surface. The surface is the first interface level; hence, the first mid-level scalar level is between the surface and second interface levels. Note that `grd` file specifies mid-levels only. The interface levels will be computed automatically. If you want to specify vertical grid that consists of the layers of the same thickness, say, 10 m, then the `grd` file would contain the following heights:
+- `grd`: specifies the vertical grid unless `doconstdz=.true.`, in which case the constant `dz` vertical grid step is set by the namelist PARAMETERS. The model uses Arakawa –C staggered grid. The file contains the height of scalar mid-levels (in meters), not interface levels, starting from the levels near the surface. The surface is the first interface level; hence, the first mid-level scalar level is between the surface and second interface levels. Note that `grd` file specifies mid-levels only. The interface levels will be computed automatically. If you want to specify vertical grid that consists of the layers of the same thickness, say, 10 m, then the `grd` file would contain the following heights:
 
 ```
 5.
@@ -196,7 +200,7 @@ A landtype index in each surface grid point automatically defines the parameters
 
 In order to activate the SLM, both flags, LAND and SLM, need to be set to true in the namelist PARAMETERS. In the case when SLM flag is not set to true, a simple land model, similar to the one found in previous versions of SAM, will be used.
 
-The land surface can be set-up using two methods. When the whole model domain is covered by land with a single landtype, that landtype can be set by a namelist variable `landtype0` in namelist SLM (see below). Also, when the chosen landtype needs a value of LAI (see above), the horizontally uniform LAI can be set by the namelist parameter `LAI0`.
+The land surface can be set-up using two methods. When the whole model domain is covered by land with a single landtype, that landtype can be set by a namelist variable `landtype0` in [namelist SLM](namelist.md#namelist-slm). Also, when the chosen landtype needs a value of LAI (see above), the horizontally uniform LAI can be set by the namelist parameter `LAI0`.
 
 The second method is a bit more elaborate, but it allows one to setup a horizontally inhomogeneous surface, with different landtypes in any arbitrary configuration, and also islands and lakes. For example, one can set patches of evergreen broadleaf forest surrounded by croplands, lakes, etc, and even glaciers. All it takes is to supply a binary landtype-map file. The file should be prepared using fortran and the following statements:
 
@@ -220,7 +224,7 @@ write(1) LAImap(1:nx_gl,1:ny_gl)
 close (1)
 ```
 
-Note that the type of LAImap array should be of fortran type real(4), while the landtypemask array should be of fortran type integer. A sample program in directory LANDTYPE demonstrates how to specify a round island with uniform forest.
+Note that the type of LAImap array should be of fortran type real(4), while the landtypemask array should be of fortran type integer.
 
 If one needs an island or islands with one specific landtype and a single LAI, then the namelist parameter `LAI0` can be used rather than the LAI map file.
 
@@ -232,6 +236,6 @@ The SLM also has an interactive soil model. The soil is composed of `nsoil` laye
 
 There is a way to overwrite the initial soil temperature and wetness profiles set in file `soil` by using `st0` and `sw0` namelist parameters. The profiles will be uniform with height. Note that the ocean temperature is set separately, as before, that is outside of SLM.
 
-While the soil layer thicknesses are defined only by the file `soil`, and cannot be overwritten by any other method, the other parameters (except for forcing factors) in that file can be overwritten using the variables in namelist SLM. Note though that in that case, the soil parameters will be constant with depth. See the namelist SLM for further details.
+While the soil layer thicknesses are defined only by the file `soil`, and cannot be overwritten by any other method, the other parameters (except for forcing factors) in that file can be overwritten using the variables in namelist SLM. Note though that in that case, the soil parameters will be constant with depth. See the [namelist SLM](namelist.md#namelist-slm) for further details.
 
 In the current version, the SLM does not write any statistics to `*.stat` files. The only output is written to 2D files in `OUT_2D` directory. Note that the temperature and wetness of all soil layers are also written to the 2D output file as separate fields for each layer. As the result, the SLM writes quite a few 2D fields to the ouput, so expect the size of 2D output files written by SAM run with SLM to increase significantly compared to a SAM run without SLM.
