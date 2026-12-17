@@ -35,7 +35,7 @@ NAMELIST /PARAMETERS/ dodamping, doupperbound, docloud, doprecip, &
                 domodis, domisr, dodynamicocean, ocean_type, delta_sst, &
                 depth_slab_ocean, Szero, deltaS, timesimpleocean, &
 		dosolarconstant, solar_constant, zenith_angle, rundatadir, &
-                dotracers, output_sep, perturb_type, &
+                dotracers, output_sep, perturb_type, perturb_seed, &
                 doSAMconditionals, dosatupdnconditionals, &
                 doscamiopdata, iopfile, dozero_out_day0, &
                 nstatmom, nstatmomstart, nstatmomend, savemomsep, savemombin, &

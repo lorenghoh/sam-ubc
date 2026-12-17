@@ -127,6 +127,7 @@ real:: zenith_angle = 51.7   ! zenith angle (in degrees)
 
 integer:: nensemble =0   ! the number of subensemble set of perturbations
 integer:: perturb_type  = 0 ! type of initial noise in setperturb()
+integer:: perturb_seed  = 0 ! seed of the initial noise, from 0 to 999. The same value gives the same noise
 
 ! Initial bubble parameters. Activated when perturb_type = 2
   real:: bubble_x0 = 0.

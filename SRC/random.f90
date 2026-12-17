@@ -15,15 +15,22 @@
 
 
       subroutine ranset_(iseed)
+      ! Seed the intrinsic generator from iseed and perturb_seed.  gfortran
+      ! seeds it from the operating system otherwise, so that no run could be
+      ! repeated.  The seed is the same on every rank: setperturb draws one
+      ! number per global grid point on every rank and keeps its own part, so
+      ! the initial noise does not depend on the number of ranks.
+      use params, only: perturb_seed
       implicit none
-      real rand_,ranf_
-      integer iseed, i, m, nsteps
-!      i = rand_(1) ! reinitialize (reset) 
-      nsteps = iseed*10000
-      do i = 1,nsteps
-	m = ranf_()
-!	m = rand_(0)
-      end do	
+      integer iseed, i, n
+      integer, allocatable :: put(:)
+      call random_seed(size=n)
+      allocate(put(n))
+      do i = 1,n
+        put(i) = 104729*i + 7919*iseed + 1000003*mod(perturb_seed, 1000)
+      end do
+      call random_seed(put=put)
+      deallocate(put)
       return
       end
 

@@ -235,6 +235,7 @@
         end if
         print*,'output_sep =',output_sep
         print*,'perturb_type = ',perturb_type
+        print*,'perturb_seed = ',perturb_seed
         print*,'doSAMconditionals =',doSAMconditionals
         print*,'dosatupdnconditionals =',dosatupdnconditionals
         print*,'doscamiopdata =',doscamiopdata
