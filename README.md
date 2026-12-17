@@ -4,7 +4,12 @@ This repository contains the source code for the UBC-maintained version 6.11.8 o
 
 The main goal of this repository is to keep track of the changes made to the original model (Kharioudinov and Randall, 2003). Furthermore, future changes will be better documented and maintained. This is useful as we plan to add a number of helper scripts that can streamline the model use, which will be frequently updated.
 
-This version also includes a newly constructed build system based on CMake (refer to `README_CMAKE.md` for detailed build instructions ). 
+## Building with `Build` and `Makefile`
+
+1. Set the domain in `SRC/domain.f90` and the name of the case in `CaseName`.
+2. Choose the schemes and the scratch directory in `Build`, and the compiler and the NetCDF paths in `Makefile`.
+3. Run `./Build`.
+4. Copy or link the directory of the case to where the model runs, for example `ln -s case/bomex bomex`.
 
 
 ## References
