@@ -1,6 +1,6 @@
 module entrainment
 
-use vars, only: u1, v1, w1, rho, rhow
+use vars, only: u1, v1, w1, w, rho, rhow
 use sgs, only: tkh, nsgs_fields, nsgs_fields_diag
 use params
 use grid
@@ -497,8 +497,9 @@ CONTAINS
       end do
     end do
 
-    ! Calculate w on tracer points
-    w_on_rho(dimx1_w:dimx2_w, dimy1_w:dimy2_w, :) = (w1(:, :, 2:) + w1(:, :, :nzm)) / 2
+    ! Calculate w on tracer points, from the velocity and not from the mass flux
+    ! w1 of the advection scheme
+    w_on_rho(dimx1_w:dimx2_w, dimy1_w:dimy2_w, :) = (w(:, :, 2:) + w(:, :, :nzm)) / 2
 
     call averageXY_MPI(thetav, 1, nx, 1, ny, nzm, thetav_profile)
 
