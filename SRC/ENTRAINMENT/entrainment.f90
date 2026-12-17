@@ -128,6 +128,9 @@ real active_cells_old_cloud(dimx1_s:dimx2_s, dimy1_s:dimy2_s, nzm)
 logical activity_mask_cloud(dimx1_s:dimx2_s, dimy1_s:dimy2_s, nzm)
 
 
+! True when the fields of this module were read from the restart file
+logical :: entrainment_restarted = .false.
+
 !----------------------------------------------------------
 
 CONTAINS
@@ -135,6 +138,8 @@ CONTAINS
 !=============================
 
   subroutine init_entrainment()
+    if (entrainment_restarted) return
+
     entrain_vars(:, :, :, 1) = 1.
 
     call interpolate_surface()
@@ -194,6 +199,41 @@ CONTAINS
     end where
 
   end subroutine init_entrainment
+
+!======================
+
+  ! Every field of this module that the next time step uses.  The two lists must
+  ! be the same.
+
+  subroutine write_entrainment_state(unit)
+    integer, intent(in) :: unit
+
+    write(unit) u_w_adv_flux_store, v_w_adv_flux_store, w_w_adv_flux_store, &
+                u_w_dif_flux_store, v_w_dif_flux_store, w_w_dif_flux_store, &
+                entrain_vars, entrain_vars_old, &
+                u_area_cloud_frac, v_area_cloud_frac, w_area_cloud_frac, volume_cloud, &
+                u_area_core_frac, v_area_core_frac, w_area_core_frac, volume_core, &
+                cloud_values, cloud_mask, core_values, core_mask, &
+                active_cells_cloud, activity_mask_cloud, adjacent_n_cloud, activity_cloud, mean_romps_cloud, &
+                active_cells_core, activity_mask_core, adjacent_n_core, activity_core, mean_romps_core
+
+  end subroutine write_entrainment_state
+
+  subroutine read_entrainment_state(unit)
+    integer, intent(in) :: unit
+
+    read(unit) u_w_adv_flux_store, v_w_adv_flux_store, w_w_adv_flux_store, &
+                u_w_dif_flux_store, v_w_dif_flux_store, w_w_dif_flux_store, &
+                entrain_vars, entrain_vars_old, &
+                u_area_cloud_frac, v_area_cloud_frac, w_area_cloud_frac, volume_cloud, &
+                u_area_core_frac, v_area_core_frac, w_area_core_frac, volume_core, &
+                cloud_values, cloud_mask, core_values, core_mask, &
+                active_cells_cloud, activity_mask_cloud, adjacent_n_cloud, activity_cloud, mean_romps_cloud, &
+                active_cells_core, activity_mask_core, adjacent_n_core, activity_core, mean_romps_core
+
+    entrainment_restarted = .true.
+
+  end subroutine read_entrainment_state
 
 !======================
 

@@ -92,7 +92,7 @@
 	implicit none
 	character *4 rankchar
 	character *256 filename
-	integer irank, ii
+	integer irank
         integer, external :: lenstr
 
         if(masterproc) print*,'Reading restart file ...'
@@ -153,10 +153,6 @@
 
 	       read (65)
  
-               do ii=0,irank-1 ! skip records
-                 read(65)
-	       end do
-
 	       call read_statement
 
              end if
@@ -188,12 +184,14 @@
         use tracers
         use params
         use movies, only: irecc
+        use entrainment, only: write_entrainment_state
         implicit none
 
         write(65)  &
          u, v, w, t, p, qv, qcl, qci, qpl, qpi, dudt, dvdt, dwdt, &
          tracer, micro_field, sgs_field, sgs_field_diag, z, pres, prespot, presi, prespoti, &
          rho, rhow, bet, sstxy, precinst, rank, nx, ny, nz, irecc
+        if(doentrainment) call write_entrainment_state(65)
         close(65)
         if(masterproc) then
            write(66) version, &
@@ -215,7 +213,7 @@
             ocean, land, sfc_flx_fxd, sfc_tau_fxd, &
             nrad, nxco2, latitude0, longitude0, dofplane, SLM, &
             docoriolisz, doradlon, doradlat, doseawater, salt_factor, &
-            ntracers, nmicro_fields, nsgs_fields, nsgs_fields_diag
+            ntracers, nmicro_fields, nsgs_fields, nsgs_fields_diag, doentrainment
             close(66)
         end if
         if(rank.eq.nsubdomains-1) then
@@ -236,16 +234,14 @@
         use tracers
         use params
         use movies, only: irecc
+        use entrainment, only: read_entrainment_state
         implicit none
+        integer  ii
+        logical  doentrainment1 ! the file has the fields of the entrainment module
         integer  nx1, ny1, nz1, rank1, ntr, nmic, nsgs, nsgsd
         character(100) case1,caseid1
         character(7) version1
 
-        read(65)  &
-         u, v, w, t, p, qv, qcl, qci, qpl, qpi, dudt, dvdt, dwdt, &
-         tracer, micro_field, sgs_field, sgs_field_diag, z, pres, prespot, presi, prespoti, &
-         rho, rhow, bet, sstxy, precinst, rank1, nx1, ny1, nz1, irecc
-        close(65)
         read(66) version1, &
             at, bt, ct, dt, dtn, dt3, time, dx, dy, dz, doconstdz, &
             day, day0, nstep, na, nb, nc, caseid1(1:sizeof(caseid)), case1(1:sizeof(case)), &
@@ -265,7 +261,7 @@
             ocean, land, sfc_flx_fxd, sfc_tau_fxd, &
             nrad, nxco2, latitude0, longitude0, dofplane, SLM, &
             docoriolisz, doradlon, doradlat, doseawater, salt_factor, &
-            ntr, nmic, nsgs, nsgsd
+            ntr, nmic, nsgs, nsgsd, doentrainment1
         close(66)
 
         if(version1.ne.version) then
@@ -274,6 +270,26 @@
           print *,'Current version of SAM',version
           call task_abort()
         end if
+        if(.not.restart_sep) then ! skip the records of the ranks before this one
+          do ii=1,rank
+            read(65)
+            if(doentrainment1) read(65)
+          end do
+        end if
+
+        read(65)  &
+         u, v, w, t, p, qv, qcl, qci, qpl, qpi, dudt, dvdt, dwdt, &
+         tracer, micro_field, sgs_field, sgs_field_diag, z, pres, prespot, presi, prespoti, &
+         rho, rhow, bet, sstxy, precinst, rank1, nx1, ny1, nz1, irecc
+        if(doentrainment) then
+          if(doentrainment1) then
+            call read_entrainment_state(65)
+          elseif(masterproc) then
+            print*,'No entrainment fields in the restart file, they start from the present state'
+          end if
+        end if
+        close(65)
+
         if(nrestart.ne.3) then
           if(rank.ne.rank1) then
              print *,'Error: rank of restart data is not the same as rank of the process'
@@ -308,7 +324,6 @@
            print*,'Exiting...'
            call task_abort()
         end if
-        close(65)
         if(rank.eq.nsubdomains-1) then
            print *,'Case:',caseid
            print *,'Restarting at step:',nstep
