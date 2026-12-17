@@ -1125,6 +1125,7 @@ contains
   !
   ! ----------------------------------------------------------------------------
   subroutine write_rad()
+    use restart_atomic, only: restart_tmp, restart_register
     integer :: irank, ii
 
     !bloss: added a bunch of statistics-related stuff to the restart file
@@ -1136,10 +1137,11 @@ contains
     if(masterproc) print*,'Writting radiation restart file...'
 
     if(restart_sep) then
-      open(56, file = trim(constructRestartFileName(case, caseId, rank)), &
+      open(56, file = restart_tmp(constructRestartFileName(case, caseId, rank)), &
            status='unknown',form='unformatted', &
 !           BUFFERED='YES', & ! use for intel compiler
            ACTION='WRITE')
+      call restart_register(constructRestartFileName(case, caseId, rank))
       write(56) nsubdomains
 	  write(56) nradsteps, qrad, radlwup, radlwdn, radswup, radswdn, &
         radqrlw, radqrsw, radqrclw, radqrcsw, &
@@ -1154,11 +1156,12 @@ contains
       do irank = 0, nsubdomains-1
         call task_barrier()
         if(irank == rank) then
-          open(56, file = trim(constructRestartFileName(case, caseId, nSubdomains)), &
+          open(56, file = restart_tmp(constructRestartFileName(case, caseId, nSubdomains)), &
                status='unknown',form='unformatted', &
 !               BUFFERED='YES', & ! use for intel compiler
                ACTION='READWRITE')
           if(masterproc) then
+            call restart_register(constructRestartFileName(case, caseId, nSubdomains))
             write(56) nsubdomains
           else
             read (56)

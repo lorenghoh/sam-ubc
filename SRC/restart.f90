@@ -1,18 +1,20 @@
 	subroutine write_all()
 	
 	use vars
+	use restart_atomic, only: restart_tmp, restart_register, restart_commit
 	implicit none
 	character *4 rankchar
-	character *256 filename
+	character *256 filename, miscname
 	integer irank
         integer, external :: lenstr
 
         call t_startf ('restart_out')
 
+        ! Every file is written to <name>.tmp and renamed by restart_commit.
+        miscname = './RESTART/'//trim(case)//'_'//trim(caseid)//'_misc_restart.bin'
         if(masterproc) then
          print*,'Writing restart file ...'
-         filename = './RESTART/'//trim(case)//'_'//trim(caseid)//'_misc_restart.bin'
-         open(66,file=trim(filename), status='unknown',form='unformatted', &
+         open(66,file=restart_tmp(miscname), status='unknown',form='unformatted', &
 !                      BUFFERED='YES', & ! use for intel compiler
                       ACTION='WRITE')
         end if
@@ -26,9 +28,10 @@
                 rankchar(5-lenstr(rankchar):4)//'_restart.bin'
 
 
-          open(65,file=trim(filename), status='unknown',form='unformatted', &
+          open(65,file=restart_tmp(filename), status='unknown',form='unformatted', &
 !                      BUFFERED='YES', & ! use for intel compiler
                       ACTION='WRITE')
+          call restart_register(filename)
           write(65) nsubdomains, nsubdomains_x, nsubdomains_y
 
 	  call write_statement
@@ -47,14 +50,15 @@
 
 	       if(masterproc) then
 	      
-	        open(65,file=trim(filename), status='unknown',form='unformatted', &
+	        open(65,file=restart_tmp(filename), status='unknown',form='unformatted', &
 !                      BUFFERED='YES', & ! use for intel compiler
                       ACTION='WRITE')
+	        call restart_register(filename)
 	        write(65) nsubdomains, nsubdomains_x, nsubdomains_y
 
 	       else
 
-                open(65,file=trim(filename), status='unknown',form='unformatted',&
+                open(65,file=restart_tmp(filename), status='unknown',form='unformatted',&
                    position='append', &
 !                      BUFFERED='YES', & ! use for intel compiler
                       ACTION='WRITE')
@@ -69,6 +73,9 @@
 	end if ! restart_sep
 
 	call task_barrier()
+
+	if(masterproc) call restart_register(miscname)
+	call restart_commit()
 
         call t_stopf ('restart_out')
 

@@ -197,6 +197,7 @@ first_pass_src = files(
     'SRC/vars.f90',
     'SRC/sat.f90',
     'SRC/tracers.f90',
+    'SRC/restart_atomic.f90',
     'SRC/hbuffer.f90',
     'SRC/stat_sw2.f90',
     'SRC/stat_varscalar.f90',
