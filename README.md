@@ -4,6 +4,8 @@ This is an actively maintained repository for version 6.11.8 of the System for A
 
 The main goal of this repository is to keep track of the changes made to the original model (Khairoutdinov and Randall, 2003). Changes are now listed for each version in `docs/`.
 
+The [SAM User's Guide](docs/guide.md) describes how to set up and run a case, and [all namelist variables](docs/namelist.md) are listed separately.
+
 ## Citation
 
 If you use this repository in your work, do not forget to reference Oh and Austin (2024):
