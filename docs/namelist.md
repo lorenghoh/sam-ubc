@@ -155,6 +155,7 @@ The movie creation is controlled by the following namelist parameters:
 - `zenith_angle`: average value of the zenith angle when `doperpetual = .true.`
 - `doseasons`: if `.true.`, the solar incoming radiation change according to current calendar day, that is there is seasonal and diurnal cycle. If `.false.`, then solar diurnal cycle is always the same as during the initial day defined by the `day0` parameter
 - `doradforcing`: if `.true.`, prescribed radiation from the rad file will be applied
+- `doradsimple`: if `.true.`, use the simple longwave radiation of the DYCOMS-II intercomparison (`SRC/rad_simple.f90`) instead of the full radiation package. Needs `dolongwave=.true.` With `dosmoke=.true.`, the version for smoke clouds is used.
 - `doradhomo`: if `.true.`, homogenization the radiative heating rates will be performed that the rates computed for each column separately will then be horizontally averaged and the average profile will be applied in each grid column.
 - `doradlon`: if `.true.`, the solar zenith angle depends on the exact longitude of a grid point; otherwise, the solar angle is the same everywhere as if longitude = longitute0 at the center of the domain.
 - `doradlat`: if `.true.`, the solar zenith angle depends on the exact latitude of a grid point; otherwise, the solar angle is the same everywhere as if latitude = `latitude0` at the center of the domain.
@@ -221,6 +222,7 @@ These variables control the entrainment module, which computes entrainment and d
 - `nent3Dstart`: the time step to start writing them. By default, they are not written.
 - `nent3Dend`: the time step to finish writing them.
 - `ent3Dbin`: if `.true.`, the files will be saved in the binary format rather than as compressed 2-byte integers.
+- `ent3Dsep`: not used at present.
 
 ## Namelist MICRO_M2005
 
