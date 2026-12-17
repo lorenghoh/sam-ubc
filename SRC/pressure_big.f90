@@ -44,9 +44,6 @@ real bufx1(nx, ny_s, nzm2)
 real bufx2(nx, ny_s, nzm2, max(1,nsubdomains_x))
 real bufy1(nx_s, ny, nzm)
 real bufy2(nx_s, ny, nzm, max(1,nsubdomains_y))
-! save some memory
-equivalence (bufx1(1,1,1),bufy1(1,1,1))
-equivalence (bufx2(1,1,1,1),bufy2(1,1,1,1))
 
 ! rhs and solution (without extra boundaries)
 real ppp(nx,ny,nzm)
