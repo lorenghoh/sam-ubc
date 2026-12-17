@@ -245,7 +245,8 @@ CONTAINS
                               + v_adv_fluxes(i  , j+1, k,   4)/dy &
                               - v_adv_fluxes(i  , j,   k,   4)/dy &
                               + w_adv_fluxes(i  , j,   k+1, 4)/(dz*adz(k)) &
-                              - w_adv_fluxes(i  , j,   k,   4)/(dz*adz(k)))
+                              - w_adv_fluxes(i  , j,   k,   4)/(dz*adz(k))) &
+                              / rho(k)
         end do
       end do
     end do
@@ -289,7 +290,6 @@ CONTAINS
                               + ct*w_w_dif_flux_store(:, :, :, nc))
 
     ! Find the net diffusive momentum change.
-    ! TODO: Remove dx/dy/dz
     do k=1,nzm
       do j=1,ny
         do i=1,nx
@@ -298,7 +298,8 @@ CONTAINS
                               + v_dif_fluxes(i,   j+1, k,   4)/dy &
                               - v_dif_fluxes(i,   j,   k,   4)/dy &
                               + w_dif_fluxes(i,   j,   k+1, 4)/(dz*adz(k)) &
-                              - w_dif_fluxes(i,   j,   k,   4)/(dz*adz(k)))
+                              - w_dif_fluxes(i,   j,   k,   4)/(dz*adz(k))) &
+                              / rho(k)
         end do
       end do
     end do

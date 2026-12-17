@@ -36,7 +36,7 @@ do k = 1,nzm
     jb = j-1
     do i = 0,nx
       ic = i+1
-      tkx = rdx251*(tk(i, j, k) + tk(ic, j, k) + tk(ic, j, kcu) + tk(ic, j, k)) 	
+      tkx = rdx251*(tk(i, j, k) + tk(ic, j, k) + tk(i, j, kcu) + tk(ic, j, kcu)) 	
       fuw(i, j, k) = -tkx*(w(ic, j, kc) - w(i, j, kc) + (u(ic, j, kcu) - u(ic, j, k))*dxz)
     end do
   end do
@@ -69,17 +69,30 @@ do k = 1,nzm
   end do
 end do
 
+! In the units of calculate_advective_momentum_fluxes, that is with the density.
+! fww(k) is at the centre of the cell below w level k.
+
+fww(:, :, 1) = 0.
+
 do k = 1,nzm
-  kb = k-1
-  kc = k + 1
-  kcu = min(kc, nzm)
+  kb = max(k-1, 1)
+  kcu = min(k+1, nzm)
   do j = 1,ny
-    jb = j-1
+    do i = 1,nx+1
+      u_w_dif_flux_store(i, j, k, na) = (fuw(i-1, j, kcu)*rho(kcu)*adz(kcu) &
+                                       + fuw(i-1, j, k)*rho(k)*adz(k)) * dx / 2.
+    end do
+  end do
+  do j = 1,ny+YES3D
+    jb = j-YES3D
     do i = 1,nx
-      ib = i-1
-      u_w_dif_flux_store(i, j, k, na) = (fuw(ib, j, kcu) + fuw(ib, j, k)) / 2.
-      v_w_dif_flux_store(i, j, k, na) = (fvw(i, jb, kcu) + fvw(i, jb, k)) / 2.
-      w_w_dif_flux_store(i, j, k, na) = (fww(i, j, k) + fww(i, j, kb)) / 2.
+      v_w_dif_flux_store(i, j, k, na) = (fvw(i, jb, kcu)*rho(kcu)*adz(kcu) &
+                                       + fvw(i, jb, k)*rho(k)*adz(k)) * dy / 2.
+    end do
+  end do
+  do j = 1,ny
+    do i = 1,nx
+      w_w_dif_flux_store(i, j, k, na) = (fww(i, j, k) + fww(i, j, kb)) * dz / 2.
     end do
   end do
 end do

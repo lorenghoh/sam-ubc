@@ -133,6 +133,8 @@ do j=1,ny
   do i=1,nx	
     flx(i, j, 0) = fluxb(i, j)*rdz*rhow(1)
     flx(i, j, nzm) = fluxt(i, j)*rdz*tmp*rhow(nz)
+    wflux(i, j, 1)  = flx(i, j, 0)
+    wflux(i, j, nz) = flx(i, j, nzm)
   end do
 end do
 
@@ -150,13 +152,28 @@ do k=1,nzm-1
   end do
 end do
 
+! Scale to mass fluxes, in the units of tracer_advective_flux3D
+
 do k=1,nzm
-  rhoi = 1./(adz(k)*rho(k))
+  do j=1,ny
+    do i=1,nx+1
+      uflux(i, j, k) = uflux(i, j, k) * rho(k) * dx
+    end do
+  end do
+  do j=1,ny+YES3D
+    do i=1,nx
+      vflux(i, j, k) = vflux(i, j, k) * rho(k) * dy
+    end do
+  end do
+end do
+wflux(1:nx, 1:ny, :) = wflux(1:nx, 1:ny, :) * dz
+
+do k=1,nzm
   do j=1,ny
     do i=1,nx
-      d_dif(i, j, k) = -(uflux(i+1, j, k) - uflux(i, j, k) &
-                       + vflux(i, j+1, k) - vflux(i, j, k) &
-                       + wflux(i, j, k+1) - wflux(i, j, k)) * rhoi * dtn
+      d_dif(i, j, k) = -((uflux(i+1, j, k) - uflux(i, j, k))/dx &
+                       + (vflux(i, j+1, k) - vflux(i, j, k))/dy &
+                       + (wflux(i, j, k+1) - wflux(i, j, k))/(dz*adz(k))) / rho(k)
     end do
   end do
 end do
