@@ -167,6 +167,7 @@ subroutine hbuf_init
 
 use grid, only: case, masterproc
 use tracers, only: tracers_hbuf_init
+use restart_atomic, only: rename_file
 
 implicit none
 character *8 nm
@@ -174,8 +175,11 @@ character *80 def
 character *10 un
 integer stat,count,type,i,trcount
 character*3 filestatus
-integer n,m
-logical duplicate_entries
+integer n,m,ierr
+logical duplicate_entries, stat_exists
+character(160) statname
+character(8) dstr
+character(10) tstr
 integer, external :: lenstr
 
 open(66,file=trim(rundatadir)//'/lst',&
@@ -250,18 +254,27 @@ if(masterproc) then
          print *,'Statistics profiles to save:'
          write(*,'(8(a,3x))')(namelist(i),i=1,hbuf_length)
 
-! make sure that the stat file doesn't exist if a new run to prevent
-! accidental overwrite
+! a new run must not overwrite the stat file of an earlier one in the same
+! directory, so that file is renamed with the date and time
 
+  statname = './OUT_STAT/'//case(1:lenstr(case))//'_'// &
+                  caseid(1:lenstr(caseid))//'.stat'
   filestatus='old'
   if(nrestart.eq.0.or.nrestart.eq.2) then
     filestatus='new'
+    inquire(file=trim(statname), exist=stat_exists)
+    if(stat_exists) then
+      call date_and_time(date=dstr, time=tstr)
+      call rename_file(trim(statname), trim(statname)//'.'//dstr//'-'//tstr(1:6), ierr)
+      if(ierr.ne.0) then
+        print*,'Error: could not rename the existing stat file ', trim(statname)
+        call task_abort()
+      end if
+      print*,'Existing stat file renamed to ', trim(statname)//'.'//dstr//'-'//tstr(1:6)
+    end if
   end if
 
-  open (55,file='./OUT_STAT/'// &
-                  case(1:lenstr(case))//'_'// &
-                  caseid(1:lenstr(caseid))//'.stat', &
-                  status=filestatus,form='unformatted')
+  open (55,file=trim(statname), status=filestatus,form='unformatted')
   close(55)
 
 end if
