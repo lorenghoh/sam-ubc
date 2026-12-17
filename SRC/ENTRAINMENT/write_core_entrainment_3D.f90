@@ -45,7 +45,7 @@ if(masterproc.or.output_sep) then
     filename='./OUT_3D/'//trim(case)//'_CORE_ENTRAIN_'//trim(caseid)//'_'// &
         rankchar(5-lenstr(rankchar):4)//'_'//timechar(1:10)//filetype//sepchar
     open(46,file=filename,status='unknown',form='unformatted', &
-                BUFFERED='YES', & ! use for intel compiler
+!                BUFFERED='YES', & ! use for intel compiler
                 ACTION='WRITE')
 
   else

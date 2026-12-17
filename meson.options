@@ -1,0 +1,60 @@
+# Physics scheme selection
+option('micro_scheme', type: 'combo',
+    choices: ['M2005', 'SAM1MOM', 'THOM', 'DRIZZLE', 'P3'],
+    value: 'M2005',
+    description: 'Microphysics scheme')
+
+option('rad_scheme', type: 'combo',
+    choices: ['RRTM', 'CAM', 'DUMMY'],
+    value: 'RRTM',
+    description: 'Radiation scheme')
+
+option('adv_scheme', type: 'combo',
+    choices: ['MPDATA', 'UM5'],
+    value: 'MPDATA',
+    description: 'Advection scheme')
+
+option('sgs_scheme', type: 'combo',
+    choices: ['TKE'],
+    value: 'TKE',
+    description: 'Subgrid-scale turbulence scheme')
+
+# Case selection
+option('case', type: 'combo',
+    choices: [
+        'arm0003', 'arm9707', 'astex209', 'bomex', 'cgils', 'dycoms_rf01',
+        'dycoms_rf02', 'dynamo', 'gabls', 'gate', 'gate_ideal', 'gcssarm',
+        'kwajex', 'lba', 'mc3e', 'rce', 'rceland', 'rico',
+        'scsmex', 'smoke', 'toga', 'toga_long', 'twpice',
+    ],
+    value: 'bomex',
+    description: 'Simulation case (from case/ directory)')
+
+# Domain configuration
+option('yes3d', type: 'integer', value: 1, min: 0, max: 1,
+    description: 'Domain dimensionality: 1 = 3D, 0 = 2D')
+
+option('nx_gl', type: 'integer', value: 32,
+    description: 'Number of grid points in X (must be FFT-compatible: factors of 2, 3, 5)')
+
+option('ny_gl', type: 'integer', value: 32,
+    description: 'Number of grid points in Y (must be FFT-compatible; 1 for 2D)')
+
+option('nz_gl', type: 'integer', value: 48,
+    description: 'Number of pressure (scalar) levels')
+
+option('nsubdomains_x', type: 'integer', value: 1,
+    description: 'Number of subdomains in X (nsubdomains_x * nsubdomains_y = MPI tasks)')
+
+option('nsubdomains_y', type: 'integer', value: 1,
+    description: 'Number of subdomains in Y')
+
+option('ntracers', type: 'integer', value: 1,
+    description: 'Number of transported tracers (requires dotracers=.true. in prm)')
+
+# NetCDF paths (set these for your HPC environment)
+option('netcdf_dir', type: 'string', value: '',
+    description: 'NetCDF C library prefix (e.g. /usr/local/netcdf)')
+
+option('netcdf_fortran_dir', type: 'string', value: '',
+    description: 'NetCDF Fortran library prefix (e.g. /usr/local/netcdf-fortran)')
