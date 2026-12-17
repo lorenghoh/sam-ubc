@@ -34,13 +34,14 @@ CONTAINS
   character *2 ntrchar
   integer, external :: lenstr
 
- tracer = 0.
  fluxbtr = 0.
  fluxttr = 0.
 
 ! Add your initialization code here. Default is to set to 0 in setdata.f90.
 
- if(nrestart.eq.0) then
+ if(nrestart.eq.0) then ! a restarted run has read its tracers already
+
+   tracer = 0.
 
 ! here ....
 
