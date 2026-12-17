@@ -477,7 +477,7 @@ CONTAINS
 !=============================
 
   subroutine calculate_variable_interpolants()
-    integer :: i, j, k
+    integer :: i, j, k, n
     integer :: ent_id
     real :: thetav(nx, ny, nzm)
     real :: thetav_profile(nzm)
@@ -506,23 +506,34 @@ CONTAINS
       delta_thetav(1:nx, 1:ny, k) = thetav(:, :, k) - thetav_profile(k)
     end do
 
-    ! Exchange adjacent thetav and qt_minus_qsat halos
-    ! w comes with halo points so we don't need to call task_exchange
-    ent_id = nsgs_fields + nsgs_fields_diag + nmicro_fields + ntracers
+    entrain_vars(:, :, :, 2) = micro_field(:, :, :, 1)
+    entrain_vars(:, :, :, 3) = t
+    entrain_vars(:, :, :, 4) = w_on_rho
+
+    ! Fill the halos from the neighbouring subdomains, as deep as they are read:
+    ! 2 cells for the fields that define the surfaces, 3 for the tracers
+    ! (tracer_advective_flux3D).  task_dispatch delivers the messages by these
+    ! field numbers, in this order.
+    ent_id = 4 + nsgs_fields + nsgs_fields_diag + nmicro_fields + ntracers
 
     call task_exchange(qt_minus_qsat, &
                        dimx1_s, dimx2_s, &
                        dimy1_s, dimy2_s, &
-                       nzm, 1,1,1,1, ent_id+1)
+                       nzm, 2,2,2,2, ent_id+1)
 
     call task_exchange(delta_thetav, &
                        dimx1_s, dimx2_s, &
                        dimy1_s, dimy2_s, &
-                       nzm, 1,1,1,1, ent_id+2)
+                       nzm, 2,2,2,2, ent_id+2)
 
-    entrain_vars(:, :, :, 2) = micro_field(:, :, :, 1)
-    entrain_vars(:, :, :, 3) = t
-    entrain_vars(:, :, :, 4) = w_on_rho
+    do n=2,4
+      call task_exchange(entrain_vars(:, :, :, n), &
+                         dimx1_s, dimx2_s, &
+                         dimy1_s, dimy2_s, &
+                         nzm, 3,3,3,3, ent_id+1+n)
+    end do
+
+    w_on_rho = entrain_vars(:, :, :, 4)
 
   end subroutine calculate_variable_interpolants
 

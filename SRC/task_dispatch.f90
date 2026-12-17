@@ -7,11 +7,13 @@ use vars
 use microphysics
 use sgs
 use tracers
+use entrainment, only: qt_minus_qsat, delta_thetav, entrain_vars
 implicit none
 	
 real buff(*)	! buff for sending data
 integer tag	! tag of the message
 integer field   ! id of field
+integer n       ! number of the entrainment field
 	
 field = tag/100000
 	
@@ -49,7 +51,22 @@ elseif(field.gt.4+nsgs_fields+nsgs_fields_diag+nmicro_fields.and. &
                         field.le.4+nsgs_fields+nsgs_fields_diag+nmicro_fields+ntracers) then
 
   call task_assign_bnd(tracer(:,:,:,field-4-nsgs_fields-nsgs_fields_diag-nmicro_fields),&
-                                                dimx1_s,dimx2_s,dimy1_s,dimy2_s,nzm,buff,tag)	 
+                                                dimx1_s,dimx2_s,dimy1_s,dimy2_s,nzm,buff,tag)
+
+elseif(field.gt.4+nsgs_fields+nsgs_fields_diag+nmicro_fields+ntracers.and. &
+                        field.le.9+nsgs_fields+nsgs_fields_diag+nmicro_fields+ntracers) then
+
+! the entrainment module, in the order of calculate_variable_interpolants
+
+  n = field-4-nsgs_fields-nsgs_fields_diag-nmicro_fields-ntracers
+
+  if(n.eq.1) then
+    call task_assign_bnd(qt_minus_qsat,dimx1_s,dimx2_s,dimy1_s,dimy2_s,nzm,buff,tag)
+  elseif(n.eq.2) then
+    call task_assign_bnd(delta_thetav,dimx1_s,dimx2_s,dimy1_s,dimy2_s,nzm,buff,tag)
+  else
+    call task_assign_bnd(entrain_vars(:,:,:,n-1),dimx1_s,dimx2_s,dimy1_s,dimy2_s,nzm,buff,tag)
+  end if
 
 end if
 	
