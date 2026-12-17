@@ -30,9 +30,9 @@ subroutine calculate_surface(num_vals, values, mask, &
   integer i, j, k
 
   u_area_frac(:, :, 1) = 0.
-  u_area_frac(:, :, nz) = 0.
+  u_area_frac(:, :, nzm) = 0.
   v_area_frac(:, :, 1) = 0.
-  v_area_frac(:, :, nz) = 0.
+  v_area_frac(:, :, nzm) = 0.
   w_area_frac(:, :, 1) = 0.
   w_area_frac(:, :, nz) = 0.
 
