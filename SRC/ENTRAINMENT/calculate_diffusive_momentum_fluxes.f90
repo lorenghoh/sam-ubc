@@ -69,32 +69,37 @@ do k = 1,nzm
   end do
 end do
 
-! In the units of calculate_advective_momentum_fluxes, that is with the density.
-! fww(k) is at the centre of the cell below w level k.
-
-fww(:, :, 1) = 0.
+! Fluxes through the faces of the scalar cells, in the units and with the levels of
+! calculate_advective_momentum_fluxes.  fuw(k) and fvw(k) belong to w level k+1,
+! fww(k+1) to the centre of cell k.
 
 do k = 1,nzm
-  kb = max(k-1, 1)
-  kcu = min(k+1, nzm)
   do j = 1,ny
     do i = 1,nx+1
-      u_w_dif_flux_store(i, j, k, na) = (fuw(i-1, j, kcu)*rho(kcu)*adz(kcu) &
-                                       + fuw(i-1, j, k)*rho(k)*adz(k)) * dx / 2.
+      u_w_dif_flux_store(i, j, k, na) = fuw(i-1, j, k)*rhow(k+1) * dx / 2.
+      if (k .gt. 1) u_w_dif_flux_store(i, j, k, na) = u_w_dif_flux_store(i, j, k, na) &
+                                                    + fuw(i-1, j, k-1)*rhow(k) * dx / 2.
     end do
   end do
   do j = 1,ny+YES3D
     jb = j-YES3D
     do i = 1,nx
-      v_w_dif_flux_store(i, j, k, na) = (fvw(i, jb, kcu)*rho(kcu)*adz(kcu) &
-                                       + fvw(i, jb, k)*rho(k)*adz(k)) * dy / 2.
-    end do
-  end do
-  do j = 1,ny
-    do i = 1,nx
-      w_w_dif_flux_store(i, j, k, na) = (fww(i, j, k) + fww(i, j, kb)) * dz / 2.
+      v_w_dif_flux_store(i, j, k, na) = fvw(i, jb, k)*rhow(k+1) * dy / 2.
+      if (k .gt. 1) v_w_dif_flux_store(i, j, k, na) = v_w_dif_flux_store(i, j, k, na) &
+                                                    + fvw(i, jb, k-1)*rhow(k) * dy / 2.
     end do
   end do
 end do
+
+do k = 2,nzm
+  do j = 1,ny
+    do i = 1,nx
+      w_w_dif_flux_store(i, j, k, na) = (fww(i, j, k+1) + fww(i, j, k)) * dz / 2.
+    end do
+  end do
+end do
+
+w_w_dif_flux_store(:, :, 1, na) = 0.
+w_w_dif_flux_store(:, :, nz, na) = 0.
 
 end subroutine calculate_diffusive_momentum_fluxes
