@@ -313,11 +313,14 @@ CONTAINS
     integer n
     ! u, v, w are courant numbers at this point in the main loop
 
+    ! Resolved fluxes only, as in Dawe and Austin (2011).  The sub-grid fluxes of
+    ! the grid say nothing about the gradient at the surface inside a cell.
+
     do n=1,4
       call calculate_fluxes_through_entrainment_surface( &
-              u_adv_fluxes(:, :, :, n) + u_dif_fluxes(:, :, :, n), &
-              v_adv_fluxes(:, :, :, n) + v_dif_fluxes(:, :, :, n), &
-              w_adv_fluxes(:, :, :, n) + w_dif_fluxes(:, :, :, n), &
+              u_adv_fluxes(:, :, :, n), &
+              v_adv_fluxes(:, :, :, n), &
+              w_adv_fluxes(:, :, :, n), &
               u_area_cloud_frac, &
               v_area_cloud_frac, &
               w_area_cloud_frac, &
@@ -332,9 +335,9 @@ CONTAINS
                                   activity_mask_cloud)
 
       call calculate_fluxes_through_entrainment_surface( &
-              u_adv_fluxes(:, :, :, n) + u_dif_fluxes(:, :, :, n), &
-              v_adv_fluxes(:, :, :, n) + v_dif_fluxes(:, :, :, n), &
-              w_adv_fluxes(:, :, :, n) + w_dif_fluxes(:, :, :, n), &
+              u_adv_fluxes(:, :, :, n), &
+              v_adv_fluxes(:, :, :, n), &
+              w_adv_fluxes(:, :, :, n), &
               u_area_core_frac, &
               v_area_core_frac, &
               w_area_core_frac, &
