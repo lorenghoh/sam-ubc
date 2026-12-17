@@ -37,7 +37,7 @@ if(masterproc.or.output_sep) then
   end do
 
   if(RUN3D) then
-    if(save3Dbin) then
+    if(ent3Dbin) then
       filetype = '.bin3D'
     else
       filetype = '.com3D'
@@ -48,7 +48,7 @@ if(masterproc.or.output_sep) then
 !            BUFFERED='YES', & ! use for intel compiler
             ACTION='WRITE')
   else
-    if(save3Dbin) then
+    if(ent3Dbin) then
      if(save3Dsep) then
        filetype = '.bin3D'
      else
@@ -81,7 +81,7 @@ if(masterproc.or.output_sep) then
 
   if(masterproc) then
 
-    if(save3Dbin) then
+    if(ent3Dbin) then
 
       write(46) nx,ny,nzm,nsubdomains,nsubdomains_x,nsubdomains_y,nfields
       do k=1,nzm
@@ -111,7 +111,7 @@ if(masterproc.or.output_sep) then
       write(46) long_name(1:32)
       write(46) c_time,c_dx,c_dy, (c_z(k),k=1,nzm),(c_p(k),k=1,nzm)
 
-    end if ! save3Dbin
+    end if ! ent3Dbin
 
   end if ! masterproc
  
@@ -124,7 +124,7 @@ end if ! masterproc.or.output_sep
   long_name='Tetrahedral Cloud Volume'
   units='m3/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                 save3Dbin,dompi,rank,nsubdomains)
+                                 ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = w_adv_fluxes(1:nx, 1:ny, 1:nzm, 1)*w_area_cloud_frac(1:nx, 1:ny, 1:nzm)
@@ -132,71 +132,71 @@ end if ! masterproc.or.output_sep
   long_name='Tetrahedral Cloud Vertical Mass Flux'
   units='kg/s/m2'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = E_tetra_cloud(1:nx, 1:ny, 1:nzm, 1)
   name='ETETCLD'
   long_name='Tetrahedral Cloud Mass Entrainment'
-  units='kg/m3/s'
+  units='kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                 save3Dbin,dompi,rank,nsubdomains)
+                                 ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = D_tetra_cloud(1:nx, 1:ny, 1:nzm, 1)
   name='DTETCLD'
   long_name='Tetrahedral Cloud Mass Detrainment'
-  units='kg/m3/s'
+  units='kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = E_tetra_cloud(1:nx, 1:ny, 1:nzm, 2)
   name='EQTETCLD'
   long_name='Tetrahedral Cloud Specific Humidity Entrainment'
-  units='kg/m3/s'
+  units='kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
  
   nfields1=nfields1+1
   tmp = D_tetra_cloud(1:nx, 1:ny, 1:nzm, 2)
   name='DQTETCLD'
   long_name='Tetrahedral Cloud Specific Humidity Detrainment'
-  units='kg/m3/s'
+  units='kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = E_tetra_cloud(1:nx, 1:ny, 1:nzm, 3)
   name='ETTETCLD'
   long_name='Tetrahedral Cloud Liquid Water Moist Static Energy Entrainment'
-  units='K kg/m3/s'
+  units='K kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
   
   nfields1=nfields1+1
   tmp = D_tetra_cloud(1:nx, 1:ny, 1:nzm, 3)
   name='DTTETCLD'
   long_name='Tetrahedral Cloud Liquid Water Moist Static Energy Detrainment'
-  units='K kg/m3/s'
+  units='K kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = E_tetra_cloud(1:nx, 1:ny, 1:nzm, 4)
   name='EWTETCLD'
   long_name='Tetrahedral Cloud Vertical Velocity Entrainment'
-  units='m/s kg/m3/s'
+  units='m/s kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   nfields1=nfields1+1
   tmp = D_tetra_cloud(1:nx, 1:ny, 1:nzm, 4)
   name='DWTETCLD'
   long_name='Tetrahedral Cloud Vertical Velocity Detrainment'
-  units='kg/m3/s'
+  units='m/s kg/s/m3'
   call compress3D(tmp,nx,ny,nzm,name,long_name,units, &
-                                  save3Dbin,dompi,rank,nsubdomains)
+                                  ent3Dbin,dompi,rank,nsubdomains)
 
   call task_barrier()
 
