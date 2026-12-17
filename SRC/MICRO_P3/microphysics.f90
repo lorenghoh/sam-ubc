@@ -15,7 +15,7 @@ use grid, only: nx, ny, nz, nzm, & ! grid dimensions; nzm=nz-1 - # of levels for
                 dimx1_s,dimx2_s,dimy1_s,dimy2_s, & ! actual scalar-array dimensions
                 rank, masterproc, dostatis, &  !BG a la Bloss
                 dz, adz, nstep, nprint, z, zi, pres, &
-                nrestart, case, caseid, &
+                nrestart, case, caseid, rundatadir, &
                 compute_reffc, compute_reffi, & !bloss compute_reffl, &
                 nstatis, icycle, dt, dtn
 use params, only: doprecip, docloud, fac_cond, fac_sub, lcond
@@ -140,7 +140,7 @@ integer :: nfields3D_micro=0
 !bloss real qn(nx,ny,nzm)  ! cloud condensate (liquid + ice)
 !bloss real cloudliq(nx,ny,nzm)  ! cloud condensate (liquid ) !
 
-character(len=1024), parameter :: lookup_file_dir = './RUNDATA'    ! the directory of lookup tables, should be put in the namelist later
+character(len=1024) :: lookup_file_dir = ''    ! set from rundatadir in micro_setparm
 
 !integer :: n_diag_2d ! the number of 2-D diagnositic variables output in P3_MAIN subroutine
 !integer :: n_diag_3d ! the number of 3-D diagnositic variables output in P3_MAIN subroutine
@@ -259,6 +259,11 @@ subroutine micro_setparm()
      end if
   end if
   close(55)
+
+  ! Default lookup file directory to rundatadir if not set via namelist
+  if(len_trim(lookup_file_dir).eq.0) then
+    lookup_file_dir = trim(rundatadir)
+  end if
 
   if(nCat.gt.1) then
     write(*,*) '=============================================================='

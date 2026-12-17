@@ -11,7 +11,7 @@ use grid, only: nx,ny,nzm,nz, &  !grid dimensions; nzm = nz-1 # of scalar lvls
      dimx1_s,dimx2_s,dimy1_s,dimy2_s, & ! actual scalar-array dimensions in x,y
      z, zi, dz, adz, pres, dtn, dt, &
      dostatis, masterproc, doSAMconditionals, dosatupdnconditionals, &
-     case, caseid, rank, nrestart, dompi, nsubdomains, &
+     case, caseid, rank, nrestart, dompi, nsubdomains, rundatadir, &
      compute_reffc, compute_reffi, &
      save2Dbin, save2Davg, nsave2D
 
@@ -133,7 +133,8 @@ subroutine micro_setparm()
       douse_reffi, &        ! use computed effective ice size in radiation computation
       do_output_process_rates, &
       dosnow_radiatively_active, &
-      dorrtm_cloud_optics_from_effrad_legacyoption
+      dorrtm_cloud_optics_from_effrad_legacyoption, &
+      lookup_table_location
 
    !bloss: Create dummy namelist, so that we can figure out error code
    !       for a mising namelist.  This lets us differentiate between
@@ -167,6 +168,11 @@ subroutine micro_setparm()
      end if
    end if
    close(55)
+
+   ! Default lookup table location to rundatadir if not set via namelist
+   if(len_trim(lookup_table_location).eq.0) then
+     lookup_table_location = trim(rundatadir)//'/'
+   end if
 
    ! write namelist values out to file for documentation
    if(masterproc) then

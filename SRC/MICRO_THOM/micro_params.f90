@@ -45,6 +45,6 @@ module micro_params
   integer, parameter ::  nproc_rates_mass_thompson_warm = 11, nproc_rates_number_thompson_warm = 5
   integer ::  nproc_rates_mass = 1 , nproc_rates_number = 1 ! default value is one
 
-  character*80 :: lookup_table_location = './RUNDATA/'
+  character*80 :: lookup_table_location = '' ! set from rundatadir in micro_setparm
 
 end module micro_params
