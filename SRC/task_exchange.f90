@@ -8,10 +8,12 @@ subroutine task_exchange(f,dimx1,dimx2,dimy1,dimy2,dimz,i_1, i_2, j_1, j_2, id)
 	
 use grid
 use advection, only: NADVS
+use timer, only: barrier_time, barrier_calls
 implicit none
 	
 integer dimx1, dimx2, dimy1, dimy2, dimz
 integer i_1, i_2, j_1, j_2
+real(8) tb
 real f(dimx1:dimx2, dimy1:dimy2, dimz)
 	
 integer bufflen
@@ -173,6 +175,9 @@ integer i1, i2, j1, j2, mask
 	  end do
 	end do
 
+ tb = barrier_time(1)
  call task_barrier()
+ barrier_time(3) = barrier_time(3) + (barrier_time(1) - tb)
+ barrier_calls(3) = barrier_calls(3) + 1
 
 end

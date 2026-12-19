@@ -4,6 +4,8 @@ use grid
 use tetrahedral_interpolation
 use vars
 
+implicit none
+
 CONTAINS
 
 !--------------------------------

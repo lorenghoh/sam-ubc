@@ -80,6 +80,11 @@ if(mod(nx_gl,ny_gl).ne.0) then
   if(masterproc) print*,'pressure_big: nx_gl/ny_gl is not round number. STOP'
   call task_abort
 endif
+! UBC, 2026-12: the width of the x slabs, ny_s, was never checked.
+if(mod(nslab*ny_gl,nsubdomains).ne.0) then
+  if(masterproc) print*,'pressure_big: nslab*ny_gl/nsubdomains is not round number. STOP'
+  call task_abort
+endif
 if(nslab.gt.1.and.mod(nzm,nslab).ne.0) then
   if(masterproc) print*,'pressure_big: nzm should be divisible by (nx_gl/ny_gl). STOP'
   call task_abort

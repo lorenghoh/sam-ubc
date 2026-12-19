@@ -10,6 +10,10 @@ Updated: August 5, 2022
 
 The namelist variables are in [namelist.md](namelist.md).
 
+**Versions.** The model carries three strings, all in `SRC/grid.f90`. `version` is the version of this repository, SAM-UBC: the header of the log prints it and every `.stat` file carries it. `sam_base_version` is the version of SAM the code is based on, 6.11.8. `restart_format` names the layout of the model's own records in the restart files. A run refuses restart files with another `restart_format`, and the string changes only when that layout changes, so a run can continue across versions that leave it alone.
+
+**How a run ends.** A run that stops as asked, at `nstop` or when `nelapse` has run out, prints which of the two it was, then the line "Finished with SAM", and exits with code 0. A run that aborts ends on every processor at once and exits with code 1.
+
 - [Introduction](#introduction)
 - [Files and Directories](#files-and-directories)
 - [Building executable](#building-executable)
@@ -95,13 +99,12 @@ Because of particular Fast-Fourier-Transform subroutines, the horizontal domain 
 
 The SAM uses the Message-Passing Interface (MPI) protocol to run on parallel computers. If your system has multiple processors or cores, and MPI library is available, the model is easily set up to run on multiple processors. Currently, there is no OpenMP support for multithreading, so SAM is a pure MPI model. For parallel runs, the model domain is divided into equally sized subdomains of the same height as the global domain, one subdomain per processor. The number of subdomains in x and y directions are given by the `nsubdomains_x` and `nsubdomains_y`, respectively, so that the total number of MPI processes equals to `nsubdomains_x`*`nsubdomains_y`. Of course, we assume one MPI process per each compute core.
 
-The global domain dimensions `nx_gl` and `ny_gl` should be divisible without remainder by `nsubdomains_x` and `nsubdomains_y`, respectively. The rules for choosing the number of subdomains and, hence, the total number of MPI processes or compute cores are fairly simple:
+The global domain dimensions `nx_gl` and `ny_gl` should be divisible without remainder by `nsubdomains_x` and `nsubdomains_y`, respectively. In a 3D run the pressure solver adds two rules, which are rarely a limit:
 
-1. The maximum number of cores should not exceed `nx_gl`.
-2. `nx_gl` should be divisible by `ny_gl`.
-3. `nz_gl` should be divisible by (`nx_gl`/`ny_gl`).
+1. `nsubdomains_x` should not exceed `ny_gl`.
+2. `nsubdomains_y` should not exceed the number of pressure levels.
 
-If either of the above conditions is not met or if domain is 2D, then the number of pressure levels `nz_gl` should be divisible by the total number of processors. Generally, the number of grid points in a horizontal direction is larger than the number of the vertical levels. Therefore, the maximum number of processors that can be used for a grid of given size depends mostly on horizontal dimensions. For example, for 512 x 512 x 64 grid in x, y, and z, the maximum number of processors that can be used is 512 (e.g., `nsubdomains_x=16`, `nsubdomains_y=32`), while for 256x512x64 grid it is 256. For the 2-D version of SAM (don’t forget to set YES3D=0 in that case), the number of levels should always be divisible by the total number of processors; for example, for 64 levels, you can use, 4, 8, 32, and 64 processors, bit not 20.
+This is the solver in `SRC/pressure_pencil.f90` (UBC), the default since version 1.3.0. It gives the same pressure as SAM's `pressure_big`, to the last bit, without that solver's rules. SAM's two solvers are kept and can be chosen with `pressure_solver` in the namelist. `pressure_big` needs a number of processors that divides `nx_gl` and does not exceed it, `nx_gl` divisible by `ny_gl`, and `nz_gl` divisible by (`nx_gl`/`ny_gl`): for a 512 x 512 x 64 grid it takes at most 512 processors. `pressure_orig` needs a number of pressure levels divisible by the number of processors. The 2-D version of SAM (don’t forget to set `yes3d` to 0 in that case) always uses `pressure_orig`, so there the number of levels should always be divisible by the total number of processors. For example, for 64 levels, you can use 4, 8, 32, and 64 processors, but not 20.
 
 If `nsubdomains_x` and `nsubdomains_y` are *both* set to 1, the compiled code can be run as a serial job that is using a single processor (back to 80s!). The MPI is not used in this case, but the MPI libraries would still be linked as the model doesn’t use the C-preprocessor code-brackets and, therefore, there is no direct way to remove all the MPI related code during compilation. If a single-processor set-up is used and there are no MPI libraries installed, you could avoid that compilation problem by replacing `task_util_MPI.f90` with `task_util_NOMPI.f90` (both files found in SRC directory). (The automated dependency-builder script for the make procedure looks only at the files that end with .f, .f90,.f95, and .c. Therefore, to avoid compilation of `task_util_MPI.f90` together with `task_util_NOMPI.f90`, you should change its extension .f90 to, for instance .f9000, like `task_util_MPI`.f9000, while `task_util_NOMPI`.f9000 should be renamed to `task_util_NOMPI.f90`.)
 

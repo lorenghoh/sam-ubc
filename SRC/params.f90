@@ -129,6 +129,19 @@ integer:: nensemble =0   ! the number of subensemble set of perturbations
 integer:: perturb_type  = 0 ! type of initial noise in setperturb()
 integer:: perturb_seed  = 0 ! seed of the initial noise, from 0 to 999. The same value gives the same noise
 
+! The timers (t_startf, t_stopf) call MPI_Barrier only if this is true.  With
+! it every rank waits for the slowest one after each timed piece of work, so
+! that the table at the end of a run gives the slowest rank's times and the
+! wait in each piece, at a cost in run time.  Results are the same either way.
+logical:: dotimerbarrier = .false.
+
+! The pressure solver of 3D runs: 'pencil' (pressure_pencil.f90, the default),
+! or SAM's 'big' (pressure_big.f90, needs nx_gl divisible by the number of
+! ranks and by ny_gl) or 'orig' (pressure_orig.f90, needs at least as many
+! levels as ranks).  pencil gives the same result as big to the last bit.
+! 2D runs always use orig.
+character(8):: pressure_solver = 'pencil'
+
 ! Initial bubble parameters. Activated when perturb_type = 2
   real:: bubble_x0 = 0.
   real:: bubble_y0 = 0.

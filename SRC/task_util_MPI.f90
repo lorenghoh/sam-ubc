@@ -19,21 +19,33 @@
 !----------------------------------------------------------------------
 	
 	subroutine task_abort()
-	
-        use grid, only: dompi, nstep,nstop
+
+        ! Stops the whole run with exit code 1.  MPI_ABORT ends every rank.
+        ! Until 2026-12 the rank that aborted called MPI_FINALIZE and
+        ! exited, and the other ranks went on waiting for it, so a failed
+        ! run could sit until its time limit.
+        ! The message that explains the stop is printed just before this
+        ! call, often by the first rank only while every rank calls this.
+        ! So the output is flushed, and the abort waits a moment, longer
+        ! on the other ranks, to let that message reach the log first.
+
+        use grid, only: dompi, masterproc
         use mpi
         implicit none
 
-	integer ierr, rc
+	integer ierr
+	real(8) t0, twait
 
+	flush(6)
 	if(dompi) then
-!          call MPI_ABORT(MPI_COMM_WORLD, rc, ierr)
-!bloss          call MPI_FINALIZE(ierr)  
+          twait = 3.
+          if(masterproc) twait = 1.
+          t0 = MPI_WTIME()
+          do while (MPI_WTIME() - t0 .lt. twait)
+          end do
+          call MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
 	endif
-
-!bloss: call task_stop instead
-!bloss        call exit(999) ! to avolid resubmission when finished
-	call task_stop()
+	call exit(1)
 
 	end
 !----------------------------------------------------------------------
@@ -49,12 +61,15 @@
           call MPI_FINALIZE(ierr)	  
 	endif
 
-	if(nstep.ge.nstop) then
-           call exit(9) ! avoid resubmission when finished
-        elseif(nelapse.eq.0) then
-           call exit(0) !bloss: clean exit condition for restart
+	! A run that stops as asked returns 0, at nstop or when nelapse has
+	! run out.  Until 2026-12 a run that reached nstop returned 9, which
+	! told a resubmitting script not to submit again and which Slurm
+	! records as a failed job.  The line printed by main.f90 before this
+	! call says which of the two it was.
+	if(nstep.ge.nstop.or.nelapse.eq.0) then
+           call exit(0)
         else
-           call exit(1) !bloss: avoid resubmission if ending in error
+           call exit(1)
         end if
 
 	end
@@ -63,12 +78,17 @@
         subroutine task_barrier()
 
         use grid, only: dompi
+        use timer, only: barrier_time, barrier_calls
         use mpi
         implicit none
 	integer ierr
+	real(8) t0
         
 	if(dompi) then
+          t0 = MPI_WTIME()
           call MPI_BARRIER(MPI_COMM_WORLD,ierr)
+          barrier_time(1) = barrier_time(1) + (MPI_WTIME() - t0)
+          barrier_calls(1) = barrier_calls(1) + 1
         end if  
 
         return

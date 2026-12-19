@@ -315,9 +315,17 @@ end do ! main loop
 !----------------------------------------------------------
 
    call t_stopf('total')
+   call t_barrier_collect()
    if(masterproc) call t_prf(rank)
 
-if(masterproc) write(*,*) 'Finished with SAM, exiting...'
+if(masterproc) then
+  if(nstep.ge.nstop) then
+    write(*,*) 'Reached nstop =',nstop
+  else
+    write(*,*) 'Stopped by nelapse at step',nstep,' of',nstop,': restart to continue'
+  end if
+  write(*,*) 'Finished with SAM, exiting...'
+end if
 call task_stop()
 
 end program crm

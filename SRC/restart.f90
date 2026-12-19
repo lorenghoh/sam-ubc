@@ -194,7 +194,7 @@
         if(doentrainment) call write_entrainment_state(65)
         close(65)
         if(masterproc) then
-           write(66) version, &
+           write(66) restart_format, &
             at, bt, ct, dt, dtn, dt3, time, dx, dy, dz, doconstdz,&
             day, day0, nstep, na, nb, nc, caseid, case, &
             dodamping, doupperbound, docloud, doprecip, doradhomo, dosfchomo,&
@@ -240,9 +240,9 @@
         logical  doentrainment1 ! the file has the fields of the entrainment module
         integer  nx1, ny1, nz1, rank1, ntr, nmic, nsgs, nsgsd
         character(100) case1,caseid1
-        character(7) version1
+        character(7) format1
 
-        read(66) version1, &
+        read(66) format1, &
             at, bt, ct, dt, dtn, dt3, time, dx, dy, dz, doconstdz, &
             day, day0, nstep, na, nb, nc, caseid1(1:sizeof(caseid)), case1(1:sizeof(case)), &
             dodamping, doupperbound, docloud, doprecip, doradhomo, dosfchomo,&
@@ -264,10 +264,10 @@
             ntr, nmic, nsgs, nsgsd, doentrainment1
         close(66)
 
-        if(version1.ne.version) then
+        if(format1.ne.restart_format) then
           print *,'Wrong restart file!'
-          print *,'Version of SAM that wrote the restart files:',version1
-          print *,'Current version of SAM',version
+          print *,'Format of the restart files (restart_format in grid.f90): ',format1
+          print *,'Format this build reads and writes: ',restart_format
           call task_abort()
         end if
         if(.not.restart_sep) then ! skip the records of the ranks before this one

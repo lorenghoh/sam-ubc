@@ -1,5 +1,5 @@
 project('sam', 'fortran',
-    version: '1.2.0',
+    version: '1.3.0',
     default_options: [
         'buildtype=release',
         'optimization=2',
@@ -157,6 +157,14 @@ adv_scheme = get_option('adv_scheme')
 sgs_scheme = get_option('sgs_scheme')
 
 case_name = get_option('case')
+fs = import('fs')
+# The version is also in SRC/grid.f90, which the model prints and writes.
+if not fs.read('SRC/grid.f90').contains('version = \'' + meson.project_version())
+    error('The version in meson.build (' + meson.project_version() + ') is not the one in SRC/grid.f90.')
+endif
+if not fs.is_dir(meson.project_source_root() / 'case' / case_name)
+    error('No case directory case/' + case_name + '. The option case takes the name of a directory in case/.')
+endif
 
 # Generate domain.f90 from build options
 domain_f90 = configure_file(
@@ -241,6 +249,7 @@ sam_src = files(
     'SRC/pressure.f90',
     'SRC/pressure_big.f90',
     'SRC/pressure_orig.f90',
+    'SRC/pressure_pencil.f90',
     'SRC/pressz.f90',
     'SRC/printout.f90',
     'SRC/rad_simple.f90',

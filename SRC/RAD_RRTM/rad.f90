@@ -112,7 +112,7 @@ module rad
        tau_067_cldliq, tau_067_cldice, tau_067_snow ! for MODIS simulator: wants individual phases
 
 
-  real, dimension(nx, ny, nzm) :: qrad ! Radiative heating rate (K/s) 
+  real, dimension(nx, ny, nzm) :: qrad = 0. ! Radiative heating rate (K/s), printed by stepout before the first radiation call
   real, dimension(nx, ny)      :: lwnsxy, swnsxy ! Long- and short-wave radiative heating (W/m2)  
   real, dimension(nx, ny, nzm) :: tau_067, emis_105, &  ! Optical thickness at 0.67 microns, emissivity at 10.5 microns, for instrument simulators
                                   tau_067_cldliq, tau_067_cldice, tau_067_snow, & ! for MODIS simulator: wants individual phases

@@ -1,6 +1,7 @@
 ! Set the domain dimensionality, size and number of subdomains.
 
 module domain
+       implicit none
 
        integer, parameter :: YES3D = 1      ! Domain dimensionality: 1 - 3D, 0 - 2D
        integer, parameter :: nx_gl = 1536   ! Number of grid points in X

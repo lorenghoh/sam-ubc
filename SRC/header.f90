@@ -1,5 +1,6 @@
 subroutine header()
-use grid, only: version, version_date
+use grid, only: version, sam_base_version, sam_base_date
+implicit none
 integer          :: values(8)
 character        :: date*8, time*10, zone*5
 character(len=8) :: cdate          ! System date
@@ -35,7 +36,8 @@ write(*,*) '          **************************************************'
 write(*,*) '          **************************************************'
 write(*,*) '          ***       System for Atmospheric Modeling      ***'
 write(*,*) '          ***                    SAM                     ***'
-write(*,*) '                    Version '//version//' ('//version_date//')  '  
+write(*,*) '          ***        SAM-UBC version '//version//'             ***'
+write(*,*) '          ***    based on SAM '//sam_base_version//' ('//sam_base_date//')         ***'
 write(*,*) '          **************************************************'
 write(*,*) '          ***     (C) Marat Khairoutdinov                ***'
 write(*,*) '          *** School of Marine and Atmospheric Sciences  ***'

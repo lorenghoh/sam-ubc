@@ -20,15 +20,8 @@ option('sgs_scheme', type: 'combo',
     description: 'Subgrid-scale turbulence scheme')
 
 # Case selection
-option('case', type: 'combo',
-    choices: [
-        'arm0003', 'arm9707', 'astex209', 'bomex', 'cgils', 'dycoms_rf01',
-        'dycoms_rf02', 'dynamo', 'gabls', 'gate', 'gate_ideal', 'gcssarm',
-        'kwajex', 'lba', 'mc3e', 'rce', 'rceland', 'rico',
-        'scsmex', 'smoke', 'toga', 'toga_long', 'twpice',
-    ],
-    value: 'bomex',
-    description: 'Simulation case (from case/ directory)')
+option('case', type: 'string', value: 'bomex',
+    description: 'Simulation case: the name of a directory in case/')
 
 # Domain configuration
 option('yes3d', type: 'integer', value: 1, min: 0, max: 1,

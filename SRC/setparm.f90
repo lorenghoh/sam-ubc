@@ -9,6 +9,7 @@ use params
 use microphysics, only: micro_setparm
 use sgs, only: sgs_setparm
 use movies, only : irecc
+use timer, only: timer_barrier
 use instrument_diagnostics, only: zero_instr_diag
 implicit none
 	
@@ -35,7 +36,7 @@ NAMELIST /PARAMETERS/ dodamping, doupperbound, docloud, doprecip, &
                 domodis, domisr, dodynamicocean, ocean_type, delta_sst, &
                 depth_slab_ocean, Szero, deltaS, timesimpleocean, &
 		dosolarconstant, solar_constant, zenith_angle, rundatadir, &
-                dotracers, output_sep, perturb_type, perturb_seed, &
+                dotracers, output_sep, perturb_type, perturb_seed, dotimerbarrier, pressure_solver, &
                 doSAMconditionals, dosatupdnconditionals, &
                 doscamiopdata, iopfile, dozero_out_day0, &
                 nstatmom, nstatmomstart, nstatmomend, savemomsep, savemombin, &
@@ -61,6 +62,9 @@ if (ierr.ne.0) then
         call task_abort()
 end if
 close(55)
+
+! Every rank reads the same prm, so they all switch at the same call.
+timer_barrier = dotimerbarrier
 
 ! write namelist values out to file for documentation
 if(masterproc) then

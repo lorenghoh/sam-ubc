@@ -5,8 +5,20 @@ use advection, only: NADV, NADVS
 
 implicit none
 
-character(7), parameter :: version = '6.11.8 '
-character(8), parameter :: version_date = 'July 2022'
+! The version of SAM-UBC, this repository.  A label: the header prints it and
+! every .stat file carries it.  Nothing compares it.  meson.build has the same
+! string and the setup stops if they differ.
+character(7), parameter :: version = '1.3.0  '
+! The version of SAM this code is based on (Marat Khairoutdinov).
+character(6), parameter :: sam_base_version = '6.11.8'
+character(9), parameter :: sam_base_date = 'July 2022'
+! The format of the model's own records in the restart files.  It is the
+! first thing in the misc restart file, and a file with another tag is
+! refused.  It changes only when the layout of those records changes, to
+! the SAM-UBC version that changes it.  It is '6.11.8 ' because every file
+! so far has the SAM version string in that place, which this replaces.
+! The entrainment records have their own number, ENT_RESTART_LAYOUT.
+character(7), parameter :: restart_format = '6.11.8 '
         
 integer, parameter :: nx = nx_gl/nsubdomains_x
 integer, parameter :: ny = ny_gl/nsubdomains_y 
