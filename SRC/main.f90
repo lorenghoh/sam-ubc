@@ -8,6 +8,7 @@ use microphysics
 use sgs
 use tracers
 use movies, only: init_movies
+use elapse_mod, only: elapse_start, elapse_check
 
 ! UBC ENT
 use entrainment
@@ -31,6 +32,7 @@ if(masterproc) call header()
 
    call t_setoptionf (1, 0)
    call t_initializef ()
+   call elapse_start()
 
    call t_startf ('total')
    call t_startf ('initialize')
@@ -303,6 +305,11 @@ do while(nstep.lt.nstop.and.nelapse.gt.0)
   total_water_after = total_water()
 !----------------------------------------------------------
 !  collect statistics, write save-file, etc.
+
+! Stop before the time limit of the job if nelapsemin says so (elapse.f90).
+! Before stepout, which writes the restart files when nelapse is zero.
+
+   call elapse_check()
 
    call stepout(nstatsteps)
   

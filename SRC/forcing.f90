@@ -49,7 +49,7 @@ call t_startf ('forcing')
       zgrid=.false.
     else
       if(masterproc) print*,'error in grid in snd'
-      stop
+      call task_abort()
     end if
     do iz = 1,nzm
       if(zgrid) then
@@ -135,7 +135,7 @@ if(dolargescale.and.time.gt.timelargescale) then
      zgrid=.false.
     else
      if(masterproc) print*,'error in grid in lsf'
-     stop
+     call task_abort()
     end if
     do iz = 1,nzm
      if(zgrid) then
@@ -229,7 +229,7 @@ if(doradforcing.and.time.gt.timelargescale) then
      zgrid=.false.
     else
      if(masterproc) print*,'error in grid in rad'
-     stop
+     call task_abort()
     end if
     do iz = 1,nzm
      if(zgrid) then

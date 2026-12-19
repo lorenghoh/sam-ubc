@@ -62,7 +62,7 @@ subroutine t_error(str)
  implicit none
  character(*) str
   print*,str,current_active,name(current_active)
-  stop
+  call task_abort()
 end subroutine t_error
 
 end module timer

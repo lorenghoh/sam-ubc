@@ -16,7 +16,7 @@ implicit none
         real(r4)  cld_rad  (nx, ny, nzm)      ! accumulated cloud fraction 
         real(r4)  rel_rad  (nx, ny, nzm)      ! accumulated effective radius for liquid water (mkm)
         real(r4)  rei_rad  (nx, ny, nzm)      ! accumulated effective radius for ice water (mkm)
-	real qrad    (nx, ny, nzm)	 ! radiative heating(K/s)
+	real :: qrad(nx, ny, nzm) = 0.	 ! radiative heating(K/s), printed by stepout before the first radiation call
 	real lwnsxy  (nx, ny)
 	real swnsxy  (nx, ny)
 	real lwntxy  (nx, ny)

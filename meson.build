@@ -228,6 +228,7 @@ sam_src = files(
     'SRC/coriolis.f90',
     'SRC/damping.f90',
     'SRC/diagnose.f90',
+    'SRC/elapse.f90',
     'SRC/fft.f90',
     'SRC/forcing.f90',
     'SRC/hbuf_conditionals_init.f90',

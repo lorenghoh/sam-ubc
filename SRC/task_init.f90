@@ -9,17 +9,17 @@ integer itasks,ntasks
 
 if(YES3D .ne. 1 .and. YES3D .ne. 0) then
   print*,'YES3D is not 1 or 0. STOP'
-  stop
+  call exit(1)   ! MPI has not started yet: every process stops here by itself
 endif
 
 if(YES3D .eq. 1 .and. ny_gl .lt. 4) then
   print*,'ny_gl is too small for a 3D case.STOP'
-  stop
+  call exit(1)   ! MPI has not started yet: every process stops here by itself
 endif
 
 if(YES3D .eq. 0 .and. ny_gl .ne. 1) then
   print*,'ny_gl should be 1 for a 2D case. STOP'
-  stop
+  call exit(1)   ! MPI has not started yet: every process stops here by itself
 endif
 
 if(nsubdomains.eq.1) then
