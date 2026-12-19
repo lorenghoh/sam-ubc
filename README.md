@@ -1,8 +1,8 @@
 # UBC Repository for System for Atmospheric Modelling (SAM)
 
-This is an actively maintained repository for version 6.11.8 of the System for Atmospheric Modelling (SAM; Khairoutdinov and Randall, 2003), that includes the `entrainment` module used for the direct calculation of entrainment and detrainment rates. The `entrainment` module was initially developed by Dawe and Austin (2011) and there have been a number of improvements, most notably a fix for calculations of advective fluxes, and saturation vapour pressure.
+This is an actively maintained repository for the UBC version of the System for Atmospheric Modelling (SAM; Khairoutdinov and Randall, 2003). This version includes the `entrainment` module used for the direct calculation of entrainment and detrainment rates. The `entrainment` module was initially developed by Dawe and Austin (2011) and there have been a number of improvements, most notably a fix for calculations of advective fluxes, and saturation vapour pressure.
 
-The main goal of this repository is to keep track of the changes made to the original model (Khairoutdinov and Randall, 2003). Changes are now listed for each version in `docs/`.
+The main goal of this repository is to keep track of the changes made to the original model (Khairoutdinov and Randall, 2003). The repository is based on version 6.11.8 of SAM, but starting with version 1.3.0, we are making changes to SAM's core. Changes are now listed for each version in `docs/`.
 
 The [SAM User's Guide](docs/guide.md) describes how to set up and run a case, and [all namelist variables](docs/namelist.md) are listed separately.
 
@@ -64,7 +64,7 @@ cd build-large
 mpiexec -n 384 ./SAM      # 48 x 8 = 384 processes
 ```
 
-The number of processes has to be `nsubdomains_x` times `nsubdomains_y`. All options are described in `meson.options`. To change one later, use `meson configure` and compile again, for example `meson configure build -Dnx_gl=64`. The configuration file is only read when the directory is made.
+The number of processes has to be `nsubdomains_x` times `nsubdomains_y`. `nx_gl` and `ny_gl` have to be divisible by `nsubdomains_x` and `nsubdomains_y`. Since version 1.3.0 the pressure solver sets no other limit in practice: `nsubdomains_x` may not exceed `ny_gl`, and `nsubdomains_y` may not exceed the number of levels. All options are described in `meson.options`. To change one later, use `meson configure` and compile again, for example `meson configure build -Dnx_gl=64`. The configuration file is only read when the directory is made.
 
 ### What is in the build directory
 
