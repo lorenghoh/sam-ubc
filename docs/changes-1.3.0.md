@@ -1,6 +1,6 @@
 # Changes in 1.3.0
 
-Released RELEASE_DATE. Changes since `v1.2.0` (2026-12-17). The version of SAM is still 6.11.8.
+Released 2026-12-20. Changes since `v1.2.0` (2026-12-17). The version of SAM is still 6.11.8.
 
 This version changes SAM itself and leaves the entrainment module alone. It adds a pressure solver that drops SAM's limits on the number of processors, makes a failed run end at once, lets a run stop cleanly before the time limit of its job, and gives the model its own version number. **The results of an existing configuration do not change. If your job scripts read the exit code of the model, read "Before you upgrade".**
 
