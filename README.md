@@ -1,8 +1,10 @@
-# UBC Repository for System for Atmospheric Modelling (SAM)
+# UBC Repository for System for Atmospheric Modelling (SAM-UBC)
 
-This is an actively maintained repository for the UBC version of the System for Atmospheric Modelling (SAM; Khairoutdinov and Randall, 2003). This version includes the `entrainment` module used for the direct calculation of entrainment and detrainment rates. The `entrainment` module was initially developed by Dawe and Austin (2011) and there have been a number of improvements, most notably a fix for calculations of advective fluxes, and saturation vapour pressure.
+This is an actively maintained repository for the UBC version of the System for Atmospheric Modelling (SAM; Khairoutdinov and Randall, 2003).
 
-The main goal of this repository is to keep track of the changes made to the original model (Khairoutdinov and Randall, 2003). The repository is based on version 6.11.8 of SAM, but starting with version 1.3.0, we are making changes to SAM's core. Changes are now listed for each version in `docs/`.
+This repository includes the `entrainment` module used for the direct calculation of entrainment and detrainment rates. The `entrainment` module was initially developed by Dawe and Austin (2011) and there have been a number of improvements, most notably a fix for calculations of advective fluxes, and saturation vapour pressure (Oh and Austin, 2024).
+
+The main goal of this repository is to keep track of the changes made to the original model (Khairoutdinov and Randall, 2003). The repository is based on version 6.11.8 of SAM, but starting with version 1.3.0, we are making changes to SAM's internals. Changes are now listed for each version in `docs/`.
 
 The [SAM User's Guide](docs/guide.md) describes how to set up and run a case, and [all namelist variables](docs/namelist.md) are listed separately.
 
